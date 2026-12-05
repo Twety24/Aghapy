@@ -1,6 +1,5 @@
 import { IBM_Plex_Sans_Arabic } from 'next/font/google'
 import './globals.css'
-import RegisterSW from '@/components/RegisterSW'
 import { LangProvider } from '@/components/LangProvider'
 import { getLang } from '@/lib/lang'
 
@@ -22,7 +21,6 @@ export default async function RootLayout({ children }) {
             <p>© 2026 Aghapy Team. All copyrights reserved.</p>
           </footer>
         </LangProvider>
-        <RegisterSW />
       </body>
     </html>
   )

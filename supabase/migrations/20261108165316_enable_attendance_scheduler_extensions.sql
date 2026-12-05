@@ -1,3 +1,2 @@
--- Required by the Supabase cron job that closes attendance sessions automatically.
-create extension if not exists pg_cron with schema pg_catalog;
-create extension if not exists pg_net;
+-- pg_cron and pg_net are intentionally not enabled.
+-- Background scheduling was removed to keep the application idle when unused.

@@ -1,6 +1,5 @@
 import { IBM_Plex_Sans_Arabic } from 'next/font/google'
 import './globals.css'
-import RegisterSW from '@/components/RegisterSW'
 
 const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '700'], variable: '--font-plex' })
 
@@ -18,7 +17,6 @@ export default function RootLayout({ children }) {
     <html lang="ar" dir="rtl">
       <body className={`${plex.variable} font-sans antialiased`}>
         {children}
-        <RegisterSW />
       </body>
     </html>
   )

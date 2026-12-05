@@ -44,11 +44,25 @@ export default function AdminAttendance({ initial, allowTest }) {
 
   useEffect(() => {
     refreshList()
-    const a = setInterval(refreshList, 5000)
-    let b
-    if (live) { refreshQr(); b = setInterval(refreshQr, 15000) }
-    return () => { clearInterval(a); clearInterval(b) }
-  }, [live, refreshQr, refreshList])
+    const db = createClient()
+    const channel = db.channel('attendance-records-' + session?.id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'attendance_records', filter: 'session_id=eq.' + session?.id }, () => refreshList()).subscribe()
+    let qrTimer
+    const syncQr = () => {
+      clearInterval(qrTimer)
+      if (!live || document.visibilityState !== 'visible') return
+      refreshQr()
+      qrTimer = setInterval(refreshQr, 60000)
+    }
+    if (live) {
+      document.addEventListener('visibilitychange', syncQr)
+      syncQr()
+    }
+    return () => {
+      clearInterval(qrTimer)
+      if (live) document.removeEventListener('visibilitychange', syncQr)
+      db.removeChannel(channel)
+    }
+  }, [live, refreshQr, refreshList, session?.id])
 
   return (
     <main className="mx-auto min-h-dvh max-w-3xl bg-ice px-5 py-6">

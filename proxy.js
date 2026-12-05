@@ -11,8 +11,11 @@ function withCookies(url, response) {
 
 export async function proxy(request) {
   const path = request.nextUrl.pathname
+  const isCron = path === '/api/cron' || path.startsWith('/api/cron/')
   const isPublic = PUBLIC.some(p => path === p || path.startsWith(p + '/'))
   const isAuthPage = path === '/login' || path === '/register'
+
+  if (isCron) return NextResponse.next({ request })
 
   let response = NextResponse.next({ request })
   const supabase = createServerClient(
@@ -60,5 +63,5 @@ export async function proxy(request) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|logo.jpg|icons|manifest.json|sw.js).*)']
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|logo.jpg|icons|manifest.json).*)']
 }

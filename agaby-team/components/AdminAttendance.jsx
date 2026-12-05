@@ -44,25 +44,11 @@ export default function AdminAttendance({ initial, allowTest }) {
 
   useEffect(() => {
     refreshList()
-    const db = createClient()
-    const channel = db.channel('attendance-records-' + session?.id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'attendance_records', filter: 'session_id=eq.' + session?.id }, () => refreshList()).subscribe()
-    let qrTimer
-    const syncQr = () => {
-      clearInterval(qrTimer)
-      if (!live || document.visibilityState !== 'visible') return
-      refreshQr()
-      qrTimer = setInterval(refreshQr, 60000)
-    }
-    if (live) {
-      document.addEventListener('visibilitychange', syncQr)
-      syncQr()
-    }
-    return () => {
-      clearInterval(qrTimer)
-      if (live) document.removeEventListener('visibilitychange', syncQr)
-      db.removeChannel(channel)
-    }
-  }, [live, refreshQr, refreshList, session?.id])
+    const a = setInterval(refreshList, 5000)
+    let b
+    if (live) { refreshQr(); b = setInterval(refreshQr, 15000) }
+    return () => { clearInterval(a); clearInterval(b) }
+  }, [live, refreshQr, refreshList])
 
   return (
     <main className="mx-auto min-h-dvh max-w-3xl bg-ice px-5 py-6">
@@ -82,7 +68,7 @@ export default function AdminAttendance({ initial, allowTest }) {
         <div className="mt-6 grid gap-6 md:grid-cols-2">
           <section className="rounded-2xl bg-white p-6 text-center ring-1 ring-navy/10">
             {qr ? <img src={qr} alt="كود الحضور" className="mx-auto w-full max-w-xs" /> : <p className="py-20 text-navy/60">جاري تحميل الكود...</p>}
-            <p className="mt-3 text-sm text-navy/70">الكود بيتغيّر كل 30 ثانية تقريباً. التسجيل مفتوح لحد {fmt(session.ends_at)}.</p>
+            <p className="mt-3 text-sm text-navy/70">الكود بيتحدث تلقائيًا طول ما الصفحة مفتوحة. التسجيل مفتوح لحد {fmt(session.ends_at)}.</p>
           </section>
           <section className="rounded-2xl bg-white p-6 ring-1 ring-navy/10">
             <p className="text-lg font-bold">حضر {rows.length} من {total}</p>

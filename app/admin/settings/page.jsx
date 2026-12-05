@@ -24,7 +24,6 @@ export default async function Page({searchParams}) {
     ['مفتاح تشفير توكن Gmail',!!process.env.GMAIL_TOKEN_ENCRYPTION_KEY],
     ['حساب Gmail متصل',!!gmail],
     ['بريد استقبال التقارير',!!settings?.value?.trim()],
-    ['كلمة سر القفل التلقائي',!!process.env.CRON_SECRET]
   ]
   const statusText={
     connected:'تم ربط Gmail بنجاح.',

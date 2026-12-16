@@ -1,6 +1,7 @@
 import { IBM_Plex_Sans_Arabic } from 'next/font/google'
 import './globals.css'
 import RegisterSW from '@/components/RegisterSW'
+import BottomNav from '@/components/BottomNav'
 import { LangProvider } from '@/components/LangProvider'
 import { getLang } from '@/lib/lang'
 
@@ -17,6 +18,7 @@ export default async function RootLayout({ children }) {
       <body className={`${plex.variable} font-sans antialiased site-body`}>
         <LangProvider lang={lang}>
           <div className="site-content">{children}</div>
+          <BottomNav />
           <footer className="site-footer" dir="ltr">
             <p>Made with <span className="text-stage">♥</span> by Youssef Hatem</p>
             <p>© 2026 Aghapy Team. All copyrights reserved.</p>

@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { currentUser } from '@/lib/currentUser'
 
 const fail = (message, status = 400) => NextResponse.json({ message }, { status })
 
 export async function POST(req) {
   const auth = await createClient()
-  const { data: { user } } = await auth.auth.getUser()
+  const user=await currentUser(auth)
   if (!user) return fail('سجّل دخول الأول.', 401)
 
   const body = await req.json().catch(() => ({}))

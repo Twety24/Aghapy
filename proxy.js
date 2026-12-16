@@ -44,12 +44,15 @@ export async function proxy(request) {
 
   const isPhotoCompletion = path === '/auth/complete-photo'
   const isPasswordRecovery = path === '/reset-password' || path === '/forgot-password'
-  if (path !== '/profile' && !isPhotoCompletion && !isPasswordRecovery) {
+  const photoChecked = request.cookies.get('aghapy_photo_ok')?.value === userId
+  if (path !== '/profile' && !isPhotoCompletion && !isPasswordRecovery && !path.startsWith('/api/') && !photoChecked) {
     const { data: profile } = await supabase
       .from('profiles')
       .select('avatar_url')
       .eq('id', userId)
       .maybeSingle()
+
+    if (profile?.avatar_url) response.cookies.set('aghapy_photo_ok', userId, { httpOnly: true, sameSite: 'lax', secure: true, path: '/', maxAge: 86400 })
 
     if (profile && !profile.avatar_url) {
       const url = request.nextUrl.clone()

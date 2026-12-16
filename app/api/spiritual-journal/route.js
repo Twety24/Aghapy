@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { currentUser } from '@/lib/currentUser'
 
 const HOURS = new Set(['matins','third','sixth','ninth','vespers','compline','midnight_first','midnight_second','midnight_third'])
 const validDate = value => {
@@ -11,7 +12,7 @@ const fail = (message, status = 400) => NextResponse.json({ message }, { status 
 
 export async function GET(request) {
   const db = await createClient()
-  const { data: { user } } = await db.auth.getUser()
+  const user=await currentUser(db)
   if (!user) return fail('سجّل دخول الأول.', 401)
   const weekStart = new URL(request.url).searchParams.get('weekStart')
   if (!validDate(weekStart)) return fail('تاريخ الأسبوع غير صحيح.')
@@ -27,7 +28,7 @@ export async function GET(request) {
 
 export async function POST(request) {
   const db = await createClient()
-  const { data: { user } } = await db.auth.getUser()
+  const user=await currentUser(db)
   if (!user) return fail('سجّل دخول الأول.', 401)
   const body = await request.json().catch(() => ({}))
   const entryDate = body.entryDate

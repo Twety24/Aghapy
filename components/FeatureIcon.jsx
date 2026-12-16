@@ -9,6 +9,10 @@ export default function FeatureIcon({name,className='h-6 w-6'}) {
     spiritual:<><path d="M12 2.5v19M3.5 9.5h17M8 2.5h8M8 21.5h8M3.5 6.5v6M20.5 6.5v6"/></>,
     chats:<><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-9.5A7.5 7.5 0 0 1 10.5 4H13"/><path d="M16 3h5v5M21 3l-7 7"/></>,
     profile:<><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></>,
+    home:<><path d="m3 11 9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></>,
+    bell:<><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></>,
+    arrow:<><path d="M5 12h14M13 6l6 6-6 6"/></>,
+    check:<><path d="m5 12.5 4.5 4.5L19 7.5"/></>,
     admin:<><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></>
   }
   return <svg {...common}>{icons[name]||icons.notifications}</svg>

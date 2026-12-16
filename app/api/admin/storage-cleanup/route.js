@@ -39,12 +39,22 @@ function objectPath(value, bucket) {
   }
 }
 
+async function fetchAll(db, table, column) {
+  const rows = []
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db.from(table).select(column).order(column).range(from, from + 999)
+    if (error) return { data: null, error }
+    rows.push(...(data || []))
+    if (!data || data.length < 1000) return { data: rows, error: null }
+  }
+}
+
 async function loadReferences(db) {
   const [profiles, photos, meeting, reports] = await Promise.all([
-    db.from('profiles').select('avatar_url'),
-    db.from('photos').select('path'),
-    db.from('meeting_content').select('image_path'),
-    db.from('reports').select('file_path')
+    fetchAll(db, 'profiles', 'avatar_url'),
+    fetchAll(db, 'photos', 'path'),
+    fetchAll(db, 'meeting_content', 'image_path'),
+    fetchAll(db, 'reports', 'file_path')
   ])
   for (const result of [profiles, photos, meeting, reports]) {
     if (result.error) throw result.error

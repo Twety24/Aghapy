@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react'
 import {createClient} from '@/lib/supabase/client'
 import {useT} from '@/components/LangProvider'
 import AppPageShell from '@/components/AppPageShell'
+import { currentUser } from '@/lib/currentUser'
 const today=()=>{const d=new Date(Date.now()-new Date().getTimezoneOffset()*60000);return d.toISOString().slice(0,10)}
 export default function ExcusePage(){
   const{t,lang}=useT()
@@ -15,7 +16,7 @@ export default function ExcusePage(){
   const[requests,setRequests]=useState([])
   async function loadRequests(){
     const db=createClient()
-    const{data:{user}}=await db.auth.getUser()
+    const user=await currentUser(db)
     if(!user)return
     const{data,error}=await db.from('excuses').select('id,meeting_date,reason,status,admin_note,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(10)
     if(!error)setRequests(data||[])

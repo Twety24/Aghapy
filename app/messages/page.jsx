@@ -3,11 +3,12 @@ import { createClient } from '@/lib/supabase/server'
 import MessageList from '@/components/MessageList'
 import AppPageShell from '@/components/AppPageShell'
 import { getLang } from '@/lib/lang'
+import { currentUser } from '@/lib/currentUser'
 export const dynamic = 'force-dynamic'
 export default async function MessagesPage() {
   const en = (await getLang()) === 'en'
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user=await currentUser(supabase)
   if (!user) redirect('/login')
   const { data } = await supabase.from('message_recipients').select('id,message_id,read_at,messages(title,body,created_at)').eq('user_id',user.id)
   const items = (data || []).filter(r=>r.messages).map(r=>({id:r.id,message_id:r.message_id,read_at:r.read_at,...r.messages})).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))

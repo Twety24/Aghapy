@@ -3,11 +3,12 @@ import {redirect} from 'next/navigation'
 import {createClient} from '@/lib/supabase/server'
 import {getLang} from '@/lib/lang'
 import AppPageShell from '@/components/AppPageShell'
+import { currentUser } from '@/lib/currentUser'
 export const dynamic='force-dynamic'
 export default async function ChatsPage(){
   const en=(await getLang())==='en'
   const db=await createClient()
-  const{data:{user}}=await db.auth.getUser()
+  const user=await currentUser(db)
   if(!user)redirect('/login')
   const{data:groups}=await db.from('groups').select('id,name').order('name')
   return <AppPageShell title={en?'Group chats':'مجموعات الشات'} eyebrow="AGHAPY · COMMUNITY" description={en?'Pick a group and catch up with everyone.':'ادخل مجموعتك وتابع الكلام مع باقي الأعضاء.'} icon="chats" theme="teal" backLabel={en ? "Back" : "رجوع"}>

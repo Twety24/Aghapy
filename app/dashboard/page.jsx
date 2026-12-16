@@ -9,6 +9,7 @@ import Toggles from '@/components/Toggles'
 import AvatarImage from '@/components/AvatarImage'
 import NotificationPermissionPrompt from '@/components/NotificationPermissionPrompt'
 import FeatureIcon from '@/components/FeatureIcon'
+import { currentUser } from '@/lib/currentUser'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,7 +22,7 @@ async function signOut() {
 export default async function Dashboard() {
   const t = tFor(await getLang())
   const db = await createClient()
-  const { data: { user } } = await db.auth.getUser()
+  const user=await currentUser(db)
   if (!user) redirect('/login')
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date())
   const [{ data: profile }, { data: notifications }, { data: notificationPreference }, { data: journal }, { count: unread }] = await Promise.all([

@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { currentUser } from '@/lib/currentUser'
 
 export async function GET() {
   const auth = await createClient()
-  const { data: { user } } = await auth.auth.getUser()
+  const user=await currentUser(auth)
   if (!user) return NextResponse.json({ message: 'سجّل دخول الأول.' }, { status: 401 })
   const { data, error } = await createAdminClient()
     .from('profiles')

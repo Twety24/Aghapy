@@ -2,12 +2,13 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import AppPageShell from '@/components/AppPageShell'
 import NotificationCenter from '@/components/NotificationCenter'
+import { currentUser } from '@/lib/currentUser'
 
 export const dynamic = 'force-dynamic'
 
 export default async function NotificationsPage() {
   const db = await createClient()
-  const { data: { user } } = await db.auth.getUser()
+  const user=await currentUser(db)
   if (!user) redirect('/login')
   const { data: items } = await db.from('notifications').select('id,notification_type,title,body,href,created_at,read_at').eq('user_id', user.id).is('dismissed_at', null).order('created_at', { ascending: false }).limit(50)
   return (
